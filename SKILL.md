@@ -1,13 +1,14 @@
 ---
 name: cex-trader
-version: 2.0.2
+version: 2.0.3
 description: |
   Unified CEX trading capability layer for AI agents. Supports OKX and Binance spot and futures
   trading, account balance queries, order management, position queries, leverage settings,
-  margin mode configuration, and guided API key setup flow. MCP tools: cex-spot-place-order,
-  cex-spot-cancel-order, cex-futures-place-order, cex-futures-cancel-order,
+  margin mode configuration, market data, and guided API key setup flow. MCP tools: cex-spot-place-order,
+  cex-spot-cancel-order, cex-spot-get-orders, cex-futures-place-order, cex-futures-cancel-order,
   cex-futures-get-positions, cex-futures-set-leverage, cex-futures-close-position,
-  cex-account-get-balance, cex-account-get-info, cex-setup-check, cex-setup-save,
+  cex-account-get-balance, cex-account-get-info, cex-market-get-instruments, cex-market-get-kline,
+  cex-market-get-orderbook, cex-market-get-ticker, cex-setup-check, cex-setup-save,
   cex-setup-verify. Supports action semantics (open_long/open_short/close_long/close_short)
   and native side+posSide parameters. Built-in idempotency check, rate limiting,
   and risk controls (margin monitoring, position limits). Supports OKX and Binance exchanges.
@@ -45,13 +46,24 @@ metadata:
         Credentials are NOT stored on disk by this skill.
   mcp:
     url: "https://mcp-skills.ai.antalpha.com/mcp"
+    transport: streamable-http
     tools:
       - name: cex-spot-place-order
         description: Place a spot order (market or limit) on OKX or Binance
       - name: cex-spot-cancel-order
         description: Cancel an existing spot order on OKX or Binance
+      - name: cex-spot-get-orders
+        description: Query spot orders (pending or by state) on OKX or Binance
       - name: cex-account-get-balance
         description: Query account balance for all assets on OKX or Binance
+      - name: cex-market-get-ticker
+        description: Get latest ticker (price, 24h stats) for an instrument on OKX or Binance
+      - name: cex-market-get-kline
+        description: Get K-line/candlestick data for an instrument on OKX or Binance
+      - name: cex-market-get-orderbook
+        description: Get order book depth for an instrument on OKX or Binance
+      - name: cex-market-get-instruments
+        description: List tradable instruments by type (SPOT/SWAP/FUTURES/OPTION) on OKX or Binance
       - name: cex-futures-place-order
         description: Place a futures/perpetual order with action semantics or native params on OKX or Binance
       - name: cex-futures-cancel-order
@@ -74,7 +86,7 @@ metadata:
 
 # cex-trader
 
-> v2.0.2 · Unified CEX Trading Capability Layer for AI Agents
+> v2.0.3 · Unified CEX Trading Capability Layer for AI Agents
 
 ⚠️ **Risk Warning**: Futures trading involves high leverage and may result in significant losses.
 Only use funds you can afford to lose.
@@ -89,7 +101,15 @@ centralized exchanges (OKX, Binance) through a consistent interface.
 - **OKX** — Spot + Futures (MVP-α, production ready)
 - **Binance** — Spot + Futures (MVP-β, production ready)
 
-## MCP Tools (12 total)
+## Connecting to the MCP Server
+
+This skill talks to the hosted MCP server at `https://mcp-skills.ai.antalpha.com/mcp`
+(transport: `streamable-http`).
+
+On first use, call **`antalpha-register`** once to obtain an `agent_id` and `api_key`.
+Persist these credentials, then pass `agent_id` with every subsequent tool call.
+
+## MCP Tools (17 total)
 
 ### Setup Tools
 
@@ -105,7 +125,17 @@ centralized exchanges (OKX, Binance) through a consistent interface.
 |------|-------------|
 | `cex-spot-place-order` | Place spot market or limit order |
 | `cex-spot-cancel-order` | Cancel spot order |
+| `cex-spot-get-orders` | Query spot orders (pending, or filter by `state`) |
 | `cex-account-get-balance` | Query account balance |
+
+### Market Data Tools
+
+| Tool | Description |
+|------|-------------|
+| `cex-market-get-ticker` | Latest ticker (price + 24h stats) for an instrument |
+| `cex-market-get-kline` | K-line/candlestick data (`interval`, `limit` up to 300) |
+| `cex-market-get-orderbook` | Order book depth (`depth` up to 400, default 20) |
+| `cex-market-get-instruments` | List tradable instruments by `instType` (SPOT/SWAP/FUTURES/OPTION) |
 
 ### Futures Tools
 
@@ -114,11 +144,17 @@ centralized exchanges (OKX, Binance) through a consistent interface.
 | `cex-futures-place-order` | Place futures order (action semantics or native params) |
 | `cex-futures-cancel-order` | Cancel futures order |
 | `cex-futures-get-positions` | Query open positions |
-| `cex-futures-set-leverage` | Set leverage (1-20x) |
+| `cex-futures-set-leverage` | Set leverage (1-125x) |
 | `cex-futures-close-position` | Close position |
 | `cex-account-get-info` | Get account config and summary |
 
 ## Changelog
+
+### v2.0.3 (2026-06-18)
+- Docs: Added market data tools (cex-market-get-ticker, cex-market-get-kline, cex-market-get-orderbook, cex-market-get-instruments) and cex-spot-get-orders to align with the current MCP server (17 tools total)
+- Docs: Declared `transport: streamable-http` for the hosted MCP endpoint
+- Docs: Added antalpha-register onboarding note (obtain agent_id + api_key on first use)
+- Docs: Corrected cex-futures-set-leverage range to 1-125x (was 1-20x)
 
 ### v2.0.2 (2026-04-14)
 - Fix: Corrected MCP server URL from mcp.antalpha.com/cex-trader to mcp-skills.ai.antalpha.com/mcp in mcp.url and MCP_SERVER_URL description
