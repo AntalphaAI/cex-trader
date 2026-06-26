@@ -1,15 +1,14 @@
 ---
 name: cex-trader
-version: 2.0.3
+version: 2.0.4
 description: |
   Unified CEX trading capability layer for AI agents. Supports OKX and Binance spot and futures
   trading, account balance queries, order management, position queries, leverage settings,
   margin mode configuration, market data, and guided API key setup flow. MCP tools: cex-spot-place-order,
   cex-spot-cancel-order, cex-spot-get-orders, cex-futures-place-order, cex-futures-cancel-order,
   cex-futures-get-positions, cex-futures-set-leverage, cex-futures-close-position,
-  cex-account-get-balance, cex-account-get-info, cex-market-get-instruments, cex-market-get-kline,
-  cex-market-get-orderbook, cex-market-get-ticker, cex-setup-check, cex-setup-save,
-  cex-setup-verify. Supports action semantics (open_long/open_short/close_long/close_short)
+  cex-account, cex-market-get-instruments, cex-market-get-kline,
+  cex-market-get-orderbook, cex-market-get-ticker, cex-setup-check. Supports action semantics (open_long/open_short/close_long/close_short)
   and native side+posSide parameters. Built-in idempotency check, rate limiting,
   and risk controls (margin monitoring, position limits). Supports OKX and Binance exchanges.
   Swap tokens, buy crypto, sell crypto, CEX trade, exchange order, spot order, futures order,
@@ -54,8 +53,8 @@ metadata:
         description: Cancel an existing spot order on OKX or Binance
       - name: cex-spot-get-orders
         description: Query spot orders (pending or by state) on OKX or Binance
-      - name: cex-account-get-balance
-        description: Query account balance for all assets on OKX or Binance
+      - name: cex-account
+        description: "Query account data on OKX or Binance. Param view: balance (default, per-currency detail) | summary (equity/PnL totals)"
       - name: cex-market-get-ticker
         description: Get latest ticker (price, 24h stats) for an instrument on OKX or Binance
       - name: cex-market-get-kline
@@ -74,19 +73,13 @@ metadata:
         description: Set leverage for a futures instrument on OKX or Binance
       - name: cex-futures-close-position
         description: Close an open futures position on OKX or Binance
-      - name: cex-account-get-info
-        description: Get account configuration and summary on OKX or Binance
       - name: cex-setup-check
         description: Check whether API credentials are configured for OKX or Binance. Call this at the start of every session.
-      - name: cex-setup-save
-        description: Save OKX or Binance API credentials (apiKey, secretKey, and passphrase for OKX)
-      - name: cex-setup-verify
-        description: Verify saved API credentials by making a test call to the exchange
 ---
 
 # cex-trader
 
-> v2.0.3 · Unified CEX Trading Capability Layer for AI Agents
+> v2.0.4 · Unified CEX Trading Capability Layer for AI Agents
 
 ⚠️ **Risk Warning**: Futures trading involves high leverage and may result in significant losses.
 Only use funds you can afford to lose.
@@ -109,15 +102,13 @@ This skill talks to the hosted MCP server at `https://mcp-skills.ai.antalpha.com
 On first use, call **`antalpha-register`** once to obtain an `agent_id` and `api_key`.
 Persist these credentials, then pass `agent_id` with every subsequent tool call.
 
-## MCP Tools (17 total)
+## MCP Tools (14 total)
 
 ### Setup Tools
 
 | Tool | Description |
 |------|-------------|
 | `cex-setup-check` | Check if API credentials are configured |
-| `cex-setup-save` | Save API credentials for OKX or Binance |
-| `cex-setup-verify` | Verify credentials via a test API call |
 
 ### Spot Tools
 
@@ -126,7 +117,12 @@ Persist these credentials, then pass `agent_id` with every subsequent tool call.
 | `cex-spot-place-order` | Place spot market or limit order |
 | `cex-spot-cancel-order` | Cancel spot order |
 | `cex-spot-get-orders` | Query spot orders (pending, or filter by `state`) |
-| `cex-account-get-balance` | Query account balance |
+
+### Account Tools
+
+| Tool | Description |
+|------|-------------|
+| `cex-account` | Query account data. `view=balance` (default) returns per-currency detail; `view=summary` returns equity/PnL totals |
 
 ### Market Data Tools
 
@@ -146,9 +142,13 @@ Persist these credentials, then pass `agent_id` with every subsequent tool call.
 | `cex-futures-get-positions` | Query open positions |
 | `cex-futures-set-leverage` | Set leverage (1-125x) |
 | `cex-futures-close-position` | Close position |
-| `cex-account-get-info` | Get account config and summary |
 
 ## Changelog
+
+### v2.0.4 (2026-06-26)
+- Tool merge: `cex-account-get-balance` + `cex-account-get-info` merged into a single `cex-account` tool with a `view` param (`balance` default = per-currency detail; `summary` = equity/PnL totals)
+- Tool removal: `cex-setup-save` and `cex-setup-verify` retired (no replacement); `cex-setup-check` retained
+- Docs: tool count 17 → 14
 
 ### v2.0.3 (2026-06-18)
 - Docs: Added market data tools (cex-market-get-ticker, cex-market-get-kline, cex-market-get-orderbook, cex-market-get-instruments) and cex-spot-get-orders to align with the current MCP server (17 tools total)
