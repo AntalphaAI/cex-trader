@@ -1,14 +1,14 @@
 ---
 name: cex-trader
-version: 2.0.4
+version: 2.0.5
 description: |
   Unified CEX trading capability layer for AI agents. Supports OKX and Binance spot and futures
   trading, account balance queries, order management, position queries, leverage settings,
   margin mode configuration, market data, and guided API key setup flow. MCP tools: cex-spot-place-order,
   cex-spot-cancel-order, cex-spot-get-orders, cex-futures-place-order, cex-futures-cancel-order,
   cex-futures-get-positions, cex-futures-set-leverage, cex-futures-close-position,
-  cex-account, cex-market-get-instruments, cex-market-get-kline,
-  cex-market-get-orderbook, cex-market-get-ticker, cex-setup-check. Supports action semantics (open_long/open_short/close_long/close_short)
+  cex-account, cex-market-quote, cex-market-get-instruments,
+  cex-setup-check. Supports action semantics (open_long/open_short/close_long/close_short)
   and native side+posSide parameters. Built-in idempotency check, rate limiting,
   and risk controls (margin monitoring, position limits). Supports OKX and Binance exchanges.
   Swap tokens, buy crypto, sell crypto, CEX trade, exchange order, spot order, futures order,
@@ -55,12 +55,8 @@ metadata:
         description: Query spot orders (pending or by state) on OKX or Binance
       - name: cex-account
         description: "Query account data on OKX or Binance. Param view: balance (default, per-currency detail) | summary (equity/PnL totals)"
-      - name: cex-market-get-ticker
-        description: Get latest ticker (price, 24h stats) for an instrument on OKX or Binance
-      - name: cex-market-get-kline
-        description: Get K-line/candlestick data for an instrument on OKX or Binance
-      - name: cex-market-get-orderbook
-        description: Get order book depth for an instrument on OKX or Binance
+      - name: cex-market-quote
+        description: "Get market data for an instrument on OKX or Binance. Param view: ticker (default, price + 24h stats) | kline (candlestick data) | orderbook (order book depth)"
       - name: cex-market-get-instruments
         description: List tradable instruments by type (SPOT/SWAP/FUTURES/OPTION) on OKX or Binance
       - name: cex-futures-place-order
@@ -79,7 +75,7 @@ metadata:
 
 # cex-trader
 
-> v2.0.4 · Unified CEX Trading Capability Layer for AI Agents
+> v2.0.5 · Unified CEX Trading Capability Layer for AI Agents
 
 ⚠️ **Risk Warning**: Futures trading involves high leverage and may result in significant losses.
 Only use funds you can afford to lose.
@@ -128,9 +124,7 @@ Persist these credentials, then pass `agent_id` with every subsequent tool call.
 
 | Tool | Description |
 |------|-------------|
-| `cex-market-get-ticker` | Latest ticker (price + 24h stats) for an instrument |
-| `cex-market-get-kline` | K-line/candlestick data (`interval`, `limit` up to 300) |
-| `cex-market-get-orderbook` | Order book depth (`depth` up to 400, default 20) |
+| `cex-market-quote` | Market data for an instrument. `view=ticker` (default) returns price + 24h stats; `view=kline` returns candlestick data (`interval`, `limit` up to 300); `view=orderbook` returns order book depth (`depth` up to 400, default 20) |
 | `cex-market-get-instruments` | List tradable instruments by `instType` (SPOT/SWAP/FUTURES/OPTION) |
 
 ### Futures Tools
@@ -144,6 +138,10 @@ Persist these credentials, then pass `agent_id` with every subsequent tool call.
 | `cex-futures-close-position` | Close position |
 
 ## Changelog
+
+### v2.0.5 (2026-06-26)
+- Tool merge: `cex-market-get-ticker` + `cex-market-get-kline` + `cex-market-get-orderbook` merged into a single `cex-market-quote` tool with a `view` param (`ticker` default = price + 24h stats; `kline` = candlestick data; `orderbook` = order book depth); `cex-market-get-instruments` unchanged
+- Docs: tool count 14 → 12
 
 ### v2.0.4 (2026-06-26)
 - Tool merge: `cex-account-get-balance` + `cex-account-get-info` merged into a single `cex-account` tool with a `view` param (`balance` default = per-currency detail; `summary` = equity/PnL totals)
