@@ -6,10 +6,10 @@
 
 # cex-trader
 
-> v2.0.2 · Unified CEX Trading Capability Layer for AI Agents
+> v2.0.4 · Unified CEX Trading Capability Layer for AI Agents
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Version](https://img.shields.io/badge/version-2.0.2-blue.svg)](https://github.com/AntalphaAI/cex-trader)
+[![Version](https://img.shields.io/badge/version-2.0.4-blue.svg)](https://github.com/AntalphaAI/cex-trader)
 
 ⚠️ **Risk Warning**: Futures/perpetual contract trading involves high leverage and significant risk of loss. Only use funds you can afford to lose entirely.
 
@@ -23,7 +23,7 @@
 - **Unified interface** — AI agents don't need to handle exchange-specific differences
 - **Safety first** — built-in rate limiting, idempotency checks, margin monitoring
 - **Action semantics** — simplified `open_long / open_short / close_long / close_short` for AI agents
-- **Guided setup** — conversational API key onboarding via `cex-setup-*` tools
+- **Setup check** — verify API credentials are configured via `cex-setup-check`
 
 ---
 
@@ -36,15 +36,13 @@
 
 ---
 
-## MCP Tools (12 total)
+## MCP Tools (9 total)
 
 ### Setup Module
 
 | Tool | Description |
 |------|-------------|
 | `cex-setup-check` | Check if API credentials are configured |
-| `cex-setup-save` | Save API credentials for OKX or Binance |
-| `cex-setup-verify` | Verify credentials via a test API call |
 
 ### Spot Module
 
@@ -52,7 +50,12 @@
 |------|-------------|
 | `cex-spot-place-order` | Place spot market or limit order |
 | `cex-spot-cancel-order` | Cancel an existing spot order |
-| `cex-account-get-balance` | Query account balance for all assets |
+
+### Account Module
+
+| Tool | Description |
+|------|-------------|
+| `cex-account` | Query account data — `view=balance` (default) returns per-currency detail, `view=summary` returns equity/PnL totals |
 
 ### Futures Module
 
@@ -63,7 +66,6 @@
 | `cex-futures-get-positions` | Query open positions |
 | `cex-futures-set-leverage` | Set leverage (1-20x) |
 | `cex-futures-close-position` | Close position (auto-detects margin mode) |
-| `cex-account-get-info` | Get account config and summary |
 
 ---
 
@@ -71,27 +73,12 @@
 
 ### Step 1 — Configure API Credentials
 
+Credentials are supplied via environment variables (`CEX_OKX_*` / `CEX_BINANCE_*`, see [Configuration](#configuration)). Use `cex-setup-check` to confirm the server has them.
+
 ```python
-# Check if already set up
-mcp.call("cex-setup-check", {})
-
-# Save OKX credentials (requires API Key + Secret + Passphrase)
-mcp.call("cex-setup-save", {
-    "exchange": "okx",
-    "apiKey": "your-api-key",
-    "secretKey": "your-secret-key",
-    "passphrase": "your-passphrase"
-})
-
-# Save Binance credentials (requires API Key + Secret only)
-mcp.call("cex-setup-save", {
-    "exchange": "binance",
-    "apiKey": "your-api-key",
-    "secretKey": "your-secret-key"
-})
-
-# Verify credentials
-mcp.call("cex-setup-verify", {"exchange": "binance"})
+# Check whether credentials are configured for an exchange
+mcp.call("cex-setup-check", {"exchange": "okx"})
+mcp.call("cex-setup-check", {"exchange": "binance"})
 ```
 
 ### Spot Trading
@@ -228,7 +215,7 @@ margin_danger_ratio = 1.02
 
 ## Security
 
-- API keys are stored in environment variables (`CEX_OKX_*` / `CEX_BINANCE_*`) and transmitted to the MCP server when `cex-setup-save` is called
+- API keys are stored in environment variables (`CEX_OKX_*` / `CEX_BINANCE_*`) and transmitted to the MCP server with each authenticated tool call
 - The MCP server URL is `https://mcp-skills.ai.antalpha.com/mcp` (hosted) or override via `MCP_SERVER_URL=http://localhost:3000` for self-hosted
 - `~/.trader/config.toml` (written by `install.sh`) stores **risk parameters only** — never API keys
 - Withdrawal and transfer permissions **must NOT** be granted to the API key
@@ -239,6 +226,11 @@ margin_danger_ratio = 1.02
 ---
 
 ## Changelog
+
+### v2.0.4 (2026-06-26)
+- **Tool merge**: `cex-account-get-balance` + `cex-account-get-info` → single `cex-account` tool with `view` param (`balance` default = per-currency detail; `summary` = equity/PnL totals)
+- **Tool removal**: retired `cex-setup-save` / `cex-setup-verify` (no replacement); `cex-setup-check` retained
+- **Docs**: tool count 12 → 9
 
 ### v2.0.2 (2026-04-14)
 - **Fix**: Corrected MCP server URL to `https://mcp-skills.ai.antalpha.com/mcp` (was `mcp.antalpha.com/cex-trader`)
@@ -288,7 +280,7 @@ margin_danger_ratio = 1.02
 - **统一接口** — 支持 OKX（MVP-α）和 Binance（MVP-β）
 - **安全优先** — 内置限频、幂等校验、保证金监控
 - **Action 语义** — 简化合约方向：open_long / open_short / close_long / close_short
-- **引导式配置** — 通过 `cex-setup-*` 工具完成 API Key 配置引导
+- **配置检查** — 通过 `cex-setup-check` 工具确认 API Key 是否已配置
 
 ---
 
@@ -301,15 +293,13 @@ margin_danger_ratio = 1.02
 
 ---
 
-## MCP 工具（共 12 个）
+## MCP 工具（共 9 个）
 
 ### 配置工具
 
 | 工具 | 说明 |
 |------|------|
 | `cex-setup-check` | 检查 API Key 是否已配置 |
-| `cex-setup-save` | 保存 OKX 或 Binance 的 API 凭证 |
-| `cex-setup-verify` | 通过测试 API 调用验证凭证有效性 |
 
 ### 现货工具
 
@@ -317,7 +307,12 @@ margin_danger_ratio = 1.02
 |------|------|
 | `cex-spot-place-order` | 下现货市价单或限价单 |
 | `cex-spot-cancel-order` | 撤销现货订单 |
-| `cex-account-get-balance` | 查询账户余额 |
+
+### 账户工具
+
+| 工具 | 说明 |
+|------|------|
+| `cex-account` | 查询账户数据——`view=balance`（默认）返回各币种明细，`view=summary` 返回净值/盈亏汇总 |
 
 ### 合约工具
 
@@ -328,25 +323,14 @@ margin_danger_ratio = 1.02
 | `cex-futures-get-positions` | 查询持仓 |
 | `cex-futures-set-leverage` | 设置杠杆（1-20x） |
 | `cex-futures-close-position` | 平仓（自动识别保证金模式） |
-| `cex-account-get-info` | 查询账户配置和摘要 |
 
 ---
 
 ## 快速开始
 
 ```python
-# 第一步：检查配置
-mcp.call("cex-setup-check", {})
-
-# 配置 Binance（只需 API Key + Secret）
-mcp.call("cex-setup-save", {
-    "exchange": "binance",
-    "apiKey": "your-api-key",
-    "secretKey": "your-secret-key"
-})
-
-# 验证
-mcp.call("cex-setup-verify", {"exchange": "binance"})
+# 第一步：凭证通过环境变量提供（CEX_OKX_* / CEX_BINANCE_*），用 cex-setup-check 确认是否已配置
+mcp.call("cex-setup-check", {"exchange": "binance"})
 
 # 开多（10 倍杠杆，逐仓）
 mcp.call("cex-futures-place-order", {
@@ -363,6 +347,11 @@ mcp.call("cex-futures-place-order", {
 ---
 
 ## 更新日志
+
+### v2.0.4 (2026-06-26)
+- **工具合并**：`cex-account-get-balance` + `cex-account-get-info` 合并为单个 `cex-account` 工具，新增 `view` 参数（`balance` 默认=各币种明细；`summary`=净值/盈亏汇总）
+- **工具下线**：移除 `cex-setup-save` / `cex-setup-verify`（无替代）；保留 `cex-setup-check`
+- **文档**：工具总数 12 → 9
 
 ### v2.0.2 (2026-04-14)
 - **修复**：更正 MCP Server 地址为 `https://mcp-skills.ai.antalpha.com/mcp`（原地址 `mcp.antalpha.com/cex-trader` 不可用）
